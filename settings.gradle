@@ -1,0 +1,12 @@
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'mcprofile'
+
+// the few classes for Minecraft 26.4, they come into the same jar
+include 'v264'

@@ -1,0 +1,24 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version_264}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version_264}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version_264}"
+    compileOnly files(rootProject.layout.buildDirectory.file('hotwire/hotwire-core.jar')) { builtBy ':hotwireApi' }
+}
+
+// the shared classes are compiled here too, to see that they fit. Only the ones in com.mcprofile.v264 come into the jar
+sourceSets.main.java {
+    srcDir rootProject.file('src/main/java')
+    exclude 'com/mcprofile/v262/**'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}

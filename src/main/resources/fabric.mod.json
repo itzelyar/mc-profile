@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "mcprofile",
+  "version": "${version}",
+  "name": "MC Profile",
+  "description": "Profiles for Minecraft: every profile has its own settings, key binds, resource packs and mods. Change between them while you play, without a restart. For the mods you need the mod Hotwire too.",
+  "authors": ["itzelyar"],
+  "contact": { "homepage": "https://github.com/itzelyar/mc-profile", "sources": "https://github.com/itzelyar/mc-profile" },
+  "license": "MIT",
+  "icon": "assets/mcprofile/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["com.mcprofile.McProfile"] },
+  "depends": { "fabricloader": ">=0.19.0", "minecraft": ["~26.2", "~26.3", "~26.4"], "java": ">=25", "fabric-api": "*" },
+  "suggests": { "hotwire": "*" }
+}

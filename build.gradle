@@ -1,0 +1,67 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+evaluationDependsOn ':v264'
+
+version = project.mod_version
+group = 'com.mcprofile'
+base { archivesName = 'mc-profile-fabric' }
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+configurations { hotwire { transitive = false } }
+
+// the API of Hotwire is in a jar inside of its jar
+tasks.register('hotwireApi', Copy) {
+    from { zipTree(configurations.hotwire.singleFile).matching { include 'META-INF/jars/hotwire-core.jar' } }
+    eachFile { path = name }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('hotwire')
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    hotwire "maven.modrinth:6CCeZxnF:${project.hotwire_version}"
+    compileOnly files(layout.buildDirectory.file('hotwire/hotwire-core.jar')) { builtBy 'hotwireApi' }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    from(project(':v264').sourceSets.main.output.classesDirs) { include 'com/mcprofile/v264/**' }
+}
+
+// Everything outside of v262 and v264 has to be exactly the same for all versions of the game. If it isn't, it would crash in one of them
+tasks.register('sameInAllVersions') {
+    dependsOn 'classes', ':v264:classes'
+    def ours = sourceSets.main.java.classesDirectory, theirs = project(':v264').sourceSets.main.java.classesDirectory
+    doLast {
+        def different = []
+        ours.get().asFile.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+            def path = ours.get().asFile.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+            if (path.startsWith('com/mcprofile/v262/')) return
+            def other = new File(theirs.get().asFile, path)
+            if (!other.exists() || !Arrays.equals(file.bytes, other.bytes)) different << path
+        }
+        if (different) throw new GradleException("These classes are not the same in 26.2 and 26.4: ${different}")
+    }
+}
+check.dependsOn 'sameInAllVersions'
