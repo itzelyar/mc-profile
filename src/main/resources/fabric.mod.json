@@ -3,7 +3,7 @@
   "id": "mcprofile",
   "version": "${version}",
   "name": "MC Profile",
-  "description": "Profiles for Minecraft: every profile has its own settings, key binds, resource packs and mods. Change between them while you play, without a restart. For the mods you need the mod Hotwire too.",
+  "description": "Profiles for Minecraft: every profile has its own settings, key binds, resource packs and mods. Change between them while you play, without a restart, and get new mods from Modrinth in the same menu. For the mods you need the mod Hotwire too.",
   "authors": ["itzelyar"],
   "contact": { "homepage": "https://github.com/itzelyar/mc-profile", "sources": "https://github.com/itzelyar/mc-profile" },
   "license": "MIT",

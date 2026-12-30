@@ -9,6 +9,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /** All profiles, in config/mcprofile/profiles.json. */
 final class Store {
@@ -23,6 +25,8 @@ final class Store {
         boolean modsAtStart = true;
         /** The button on the title screen and in the pause menu. */
         boolean menuButton = true;
+        /** Mods that were downloaded and aren't in the lists of the profiles yet, and the profile that they are for. */
+        Map<String, String> newMods = new TreeMap<>();
     }
 
     private static final Path FOLDER = FabricLoader.getInstance().getConfigDir().resolve("mcprofile");
@@ -50,6 +54,7 @@ final class Store {
             } catch (Exception ignored) { }
         }
         if (data.profiles == null) data.profiles = new ArrayList<>();
+        if (data.newMods == null) data.newMods = new TreeMap<>();
         data.profiles.removeIf(p -> p == null);
         data.profiles.forEach(Profile::check);
         if (data.profiles.isEmpty()) { // the first time: the game as it is now is the first profile

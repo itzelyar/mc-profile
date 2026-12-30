@@ -71,6 +71,14 @@ final class HotwireLink {
     /** It doesn't go off at the next start. */
     boolean keep(String id) { return this.api.cancelPendingTask(id, PendingTask.Kind.OFF_AT_START); }
 
+    Map<String, String> coming() {
+        Map<String, String> coming = new LinkedHashMap<>();
+        for (PendingTask task : this.api.getPendingTasks()) if (task.kind() == PendingTask.Kind.UPDATE && (task.oldVersion() == null || task.oldVersion().isBlank())) coming.put(task.modId(), task.name());
+        return coming;
+    }
+
+    boolean notComing(String id) { return this.api.cancelPendingTask(id, PendingTask.Kind.UPDATE); }
+
     List<String> needing(String id) { return this.api.findDependents(id); }
 
     double progress() { return this.api.getProgress().fraction(); }

@@ -65,6 +65,9 @@ final class Mods {
         }
     }
 
+    /** This Hotwire is too old for us, or too new. */
+    static boolean wrongHotwire() { return broken; }
+
     static State state() { return ask(HotwireLink::state, THERE ? State.BROKEN : State.NONE); }
 
     static List<Info> list() { return ask(HotwireLink::list, List.of()); }
@@ -151,18 +154,28 @@ final class Mods {
      */
     static void capture(Profile p) {
         if (!p.mods) return;
+        boolean calm = Switcher.calm();
         for (Info mod : list()) {
             Boolean before = seen.get(mod.id);
             if (mod.offNext) p.modsOn.put(mod.id, false);
-            else if (!mod.crashed && (!p.modsOn.containsKey(mod.id) || before != null && before != mod.on)) p.modsOn.put(mod.id, mod.on);
+            else if (!mod.crashed && (p.modsOn.containsKey(mod.id) ? before != null && before != mod.on : calm)) p.modsOn.put(mod.id, mod.on);
         }
         see();
     }
+
+    /** Things that are only a part of another mod don't belong into a profile. */
+    static void tidy(Profile p) { p.modsOn.keySet().removeIf(id -> FabricLoader.getInstance().getModContainer(id).flatMap(ModContainer::getContainingMod).isPresent()); }
 
     /** This profile wants mods that would go off at the next start: they stay. */
     static void keep(Profile p) {
         if (p.mods) for (Info mod : list()) if (mod.offNext && p.modsOn.getOrDefault(mod.id, true)) ask(l -> l.keep(mod.id), false);
     }
+
+    /** Mods that you have downloaded and that come at the next start of the game: id and name. */
+    static Map<String, String> coming() { return ask(HotwireLink::coming, Map.of()); }
+
+    /** It doesn't come. False when that isn't possible. */
+    static boolean notComing(String id) { return ask(l -> l.notComing(id), false); }
 
     static void see() {
         seen.clear();

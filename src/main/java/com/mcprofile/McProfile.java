@@ -32,6 +32,7 @@ public final class McProfile implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Switcher.stop());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Switcher.tick();
+            Shop.tick();
             while (openKey.consumeClick()) if (client.gui.screen() == null && Store.ready()) client.gui.setScreen(version.menu(null));
             while (nextKey.consumeClick()) Switcher.next();
         });

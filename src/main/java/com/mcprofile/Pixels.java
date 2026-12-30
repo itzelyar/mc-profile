@@ -54,13 +54,4 @@ final class Pixels {
             g.fill(px, py, px + this.pieces[i + 2] * scale, py + scale, this.pieces[i + 3]);
         }
     }
-
-    /** Twice as fine as the other things in the menu. */
-    void drawHalf(GuiGraphicsExtractor g, int x, int y) {
-        g.pose().pushMatrix();
-        g.pose().translate(x, y);
-        g.pose().scale(0.5F, 0.5F);
-        this.draw(g, 0, 0, 1);
-        g.pose().popMatrix();
-    }
 }

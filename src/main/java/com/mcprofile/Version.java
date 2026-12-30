@@ -18,6 +18,15 @@ public interface Version {
     /** Draws something on top of one of the game's menus. */
     void onTop(Screen screen, Consumer<GuiGraphicsExtractor> drawer);
 
+    /** Gives a square picture to the graphics card. Only call this on the main thread of the game. */
+    Picture picture(Identifier id, int size, int[] colors);
+
+    interface Picture {
+        void draw(GuiGraphicsExtractor g, int x, int y, int size);
+
+        void close();
+    }
+
     static Version find() {
         var minecraft = FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion();
         boolean isNew = minecraft instanceof SemanticVersion v && (v.getVersionComponent(0) > 26 || v.getVersionComponent(0) == 26 && v.getVersionComponent(1) >= 4);

@@ -21,7 +21,7 @@ final class Switcher {
     private static final long TOO_LONG = 180_000, PATIENCE = 20_000, PAUSE = 500;
 
     private static Step step = Step.NOTHING;
-    private static long since, nextTry, lastTry;
+    private static long since, nextTry, lastTry, changedAt;
     /** The profile that we go to, and the one after it when you click another one in the meantime. */
     private static Profile target, next;
     /** False when only the mods change. */
@@ -45,6 +45,12 @@ final class Switcher {
     static boolean busy() { return step != Step.NOTHING; }
 
     static boolean changingMods() { return step == Step.RUNNING || step == Step.MODS && nextTry > 0; }
+
+    /** False while mods come and go. Until a moment after that, Hotwire doesn't know which of the new things are mods, and which are only parts of one. */
+    static boolean calm() {
+        Shop.Job job = Shop.working();
+        return !busy() && changedAt == 0 && (job == null || job.step != Shop.Step.ADDS);
+    }
 
     /** The profile that comes after this one, or null. */
     static Profile waiting() { return next; }
@@ -128,6 +134,14 @@ final class Switcher {
         if (!modsSeen && Mods.state() != Mods.State.STARTING) { // this is how the mods were at the start of the game
             modsSeen = true;
             Mods.see();
+            Store.data.profiles.forEach(Mods::tidy);
+        }
+        if (changedAt != 0 && System.currentTimeMillis() - changedAt > 1500 && !busy() && Mods.state() != Mods.State.BUSY) {
+            changedAt = 0;
+            Mods.forget();
+            Mods.capture(Store.active());
+            Store.save();
+            ProfileScreen.changed(false);
         }
         switch (step) {
             case NOTHING, RUNNING -> { }
@@ -240,13 +254,7 @@ final class Switcher {
     }
 
     /** Mods were turned on or off, maybe in Hotwire's own menu. That belongs to the profile that you use. */
-    private static void changedElsewhere() {
-        if (busy()) return;
-        Mods.forget();
-        Mods.capture(Store.active());
-        Store.save();
-        ProfileScreen.changed(false);
-    }
+    private static void changedElsewhere() { if (!busy()) changedAt = System.currentTimeMillis(); }
 
     /** The game closes. */
     static void stop() {
